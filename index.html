@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>To Live and Die in LA</title>
+<!-- inline critical CSS: guarantees a black screen instantly, before style.css
+     or p5.min.js even finish downloading, so the sketch is the first thing seen -->
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000000;
+  }
+</style>
+<link rel="stylesheet" href="styles.css?v=20260725" />
+</head>
+<body>
+
+  <!-- ===== MAIN MENU (p5 canvas fills the screen, no border/fill) ===== -->
+  <div id="menu">
+    <div id="menuControls" aria-label="Main menu">
+      <button id="startMenuBtn" class="menu-link" type="button">Start</button>
+      <button id="autoScrollMenuBtn" class="menu-link" type="button">Auto-Scroll</button>
+      <button id="audioMenuBtn" class="menu-link" type="button">Audio</button>
+    </div>
+    <button id="radioMenuBtn" class="menu-link" type="button">Radio</button>
+  </div>
+
+  <!-- ===== RADIO SCREEN (shown after clicking "Radio") — fullscreen YouTube video ===== -->
+  <div id="radio">
+    <button id="radioCloseBtn" aria-label="Close video">&times;</button>
+    <iframe
+      id="radioVideo"
+      data-src="https://www.youtube.com/embed/b59gRFJmTdk?si=TurbERDvOb3TWfkm&amp;autoplay=1&amp;rel=0"
+      title="YouTube video player"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+    ></iframe>
+  </div>
+
+  <!-- ===== STORY SCREEN (shown after Start) — long black screen, random flash ===== -->
+  <div id="story">
+
+    <!-- soft, slow white flash — a fixed overlay above everything, faded via JS/CSS transitions -->
+    <div id="flashOverlay"></div>
+
+    <div class="story-content">
+
+      <div class="story-epigraph">
+        <p>&hellip;and the people are still walking.</p>
+      </div>
+
+      <div class="story-row row-left">
+        <div class="story-media">
+          <img class="story-img" id="story-img-1" data-num="1" data-og="og photos/1.JPG" src="og photos/1.JPG" alt="Photo 1">
+        </div>
+        <div class="story-text">
+          <p>I started at 12:13pm. It's 88 degrees with piercing sun rays. The sweet touching my lips became a form of hydration.</p>
+        </div>
+      </div>
+
+      <div class="story-row row-right">
+        <div class="story-media">
+          <img class="story-img" id="story-img-2" data-num="2" data-og="og photos/2.JPG" src="og photos/2.JPG" alt="Photo 2">
+        </div>
+        <div class="story-text">
+          <p>I walked the city that lives above the Earth, reaching for the stars, and never touching heaven. There is little to no foot traffic and cars are constantly moving. The advertisements are dull, a distinct smell consistently hovers over, and the streets carry decomposed material.</p>
+        </div>
+      </div>
+
+      <div class="story-row row-left">
+        <div class="story-media">
+          <img class="story-img" id="story-img-3" data-num="3" data-og="og photos/3.JPG" src="og photos/3.JPG" alt="Photo 3">
+        </div>
+        <div class="story-text">
+          <p>It shares very little with other metropolitans. The typical image and break neck speed one would imagine is not seen but felt. The exhaustion from relentless efforts to live is felt.</p>
+          <p>There is an intense presence of death to the city's image looming all over. It's consumed itself in this death almost, leaving isolation and emptiness across miles of street. There is no image.</p>
+        </div>
+      </div>
+
+      <div class="story-row row-right">
+        <div class="story-media">
+          <img class="story-img" id="story-img-4" data-num="4" data-og="og photos/4.JPG" src="og photos/4.JPG" alt="Photo 4">
+        </div>
+        <div class="story-text">
+          <p>The city has eaten itself, leaving only it's skeleton to show.</p>
+        </div>
+      </div>
+
+      <!-- pure visual breathing room: two photos side by side, no text -->
+      <div class="story-row story-row--double">
+        <div class="story-media">
+          <img class="story-img" id="story-img-6" data-num="6" data-og="og photos/6.JPG" src="og photos/6.JPG" alt="Photo 6">
+        </div>
+        <div class="story-media">
+          <img class="story-img" id="story-img-10" data-num="10" data-og="og photos/10.JPG" src="og photos/10.JPG" alt="Photo 10">
+        </div>
+      </div>
+
+      <div class="story-row row-left">
+        <div class="story-media">
+          <img class="story-img" id="story-img-15" data-num="15" data-og="og photos/15.JPG" src="og photos/15.JPG" alt="Photo 15">
+        </div>
+        <div class="story-text">
+          <p>It's a land of vultures, no different from the Mojave Desert. The sentiments bleed into how people maneuver and interact.</p>
+        </div>
+      </div>
+
+      <div class="story-row row-right">
+        <div class="story-media">
+          <img class="story-img" id="story-img-8" data-num="8" data-og="og photos/8.JPG" src="og photos/8.JPG" alt="Photo 8">
+        </div>
+        <div class="story-text">
+          <p>Movement is everything in Los Angeles. The lights stay on, the machines must operate, and the people drag through sidewalks as though a ghost is haunting them, pushing down against their bodies.</p>
+        </div>
+      </div>
+
+      <!-- pure visual breathing room: two photos side by side, no text -->
+      <div class="story-row story-row--double">
+        <div class="story-media">
+          <img class="story-img" id="story-img-7" data-num="7" data-og="og photos/IMG_6187.JPG" src="og photos/IMG_6187.JPG" alt="Photo 7">
+        </div>
+        <div class="story-media">
+          <img class="story-img" id="story-img-9" data-num="9" data-og="og photos/9.JPG" src="og photos/9.JPG" alt="Photo 9">
+        </div>
+      </div>
+
+      <div class="story-row row-right">
+        <div class="story-media">
+          <img class="story-img" id="story-img-16" data-num="16" data-og="og photos/16.JPG" src="og photos/16.JPG" alt="Photo 16">
+        </div>
+        <div class="story-text">
+          <p>Has the city conformed too much into its lack of image? The very structure created to uplift has broken itself and its people. Its refusal to accept this has poisoned it.</p>
+          <p>Death is creeping and gradual.</p>
+          <p>How much do the people here really know where they live?</p>
+          <p>Do they know who lives here?</p>
+        </div>
+      </div>
+
+      <div class="story-row row-left">
+        <div class="story-media">
+          <img class="story-img" id="story-img-11" data-num="11" data-og="og photos/11.JPG" src="og photos/11.JPG" alt="Photo 11">
+        </div>
+        <div class="story-text">
+          <p>The silent voices begin to speak for themselves, it's deafening. Disorder is spaced out through every couple blocks, hidden almost.</p>
+          <p>The reality of being here is messy and brutal. But not always.</p>
+        </div>
+      </div>
+
+      <!-- pure visual breathing room: two photos side by side, no text -->
+      <div class="story-row story-row--double">
+        <div class="story-media">
+          <img class="story-img" id="story-img-12" data-num="12" data-og="og photos/12.JPG" src="og photos/12.JPG" alt="Photo 12">
+        </div>
+        <div class="story-media">
+          <img class="story-img" id="story-img-13" data-num="13" data-og="og photos/13.JPG" src="og photos/13.JPG" alt="Photo 13">
+        </div>
+      </div>
+
+      <div class="story-text-block centered">
+        <p>I realized something about living in a city like Los Angeles.</p>
+      </div>
+
+      <div class="story-row row-right">
+        <div class="story-media">
+          <img class="story-img" id="story-img-14" data-num="14" data-og="og photos/IMG_6334.jpg" src="og photos/IMG_6334.jpg" alt="Photo 14">
+        </div>
+        <div class="story-text">
+          <p>There is still a desire to be human in a city like this. The mere act of movement represents this.</p>
+          <p>Life is made not found. Beauty is being attentive and believing. Time and space can as dense as the air but consumption is a choice.</p>
+        </div>
+      </div>
+
+      <div class="story-text-block closing">
+        <p>To live in Los Angeles, you must move and change with it. To die in Los Angeles, you must know what it means to live and continue living. But you can't escape easily. It wants more life and the people are still walking.</p>
+      </div>
+
+      <div class="story-text-block centered closing-final">
+        <p>You still see glimpses of God in the city of Angels.</p>
+      </div>
+
+      <div id="story-spacer"></div>
+    </div>
+  </div>
+
+  <!-- background audio: only starts once the user presses "Audio" on the menu screen -->
+<audio
+  id="bgAudio"
+  src="audio/audio.mp3"
+  loop
+  preload="auto"
+></audio>
+
+<script src="storyInteractions.js?v=20260725" defer></script>
+
+ <script>
+    (function () {
+      function loadScript(src, onload, onerror) {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = false;
+        s.onload = onload;
+        s.onerror = onerror;
+        document.body.appendChild(s);
+      }
+
+      function startApp() {
+        loadScript("sketch.js?v=20260725", function () {
+          loadScript("main.js?v=20260725");
+        });
+      }
+
+      loadScript(
+        "vendor/p5.min.js",
+        startApp,
+        function () {
+          loadScript(
+            "https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js",
+            startApp,
+            function () {
+              console.error("Failed to load p5.js from both local vendor and CDN");
+            }
+          );
+        }
+      );
+    })();
+  </script>
+</body>
+</html>
+
+/**
+ * Title: [Your Project Title]
+ * Author: [Your Name]
+ * Date: [Submission Date]
+ *
+ * AI Use Appendix:
+ *
+ * 1. Tool(s) used:
+ * Claude
+ *
+ * 2. Purpose of AI use:
+ * Code explanation, debugging, and assistance with implementing features in the project.
+ *
+ * 3. Selected prompt(s) or conversation link/export:
+ * How can I implement a feature in my p5.js project that allows users to return to the main menu when they press the back arrow key or the browser's back button, auto scroll when clicking auto-scroll, and mutes the audio when audio is clicked? Please provide code examples and explanations for each feature.
+ * How do I slow down speed for auto-scroll? 
+ * Reshaping and resizing object as well as scroll with page feature? 
+
+ *
+ * 4. What I accepted, rejected, or changed:
+ * Accepted the suggestions for implementing the back button functionality, auto-scroll feature, and audio mute toggle. Rejected any suggestions that did not align with the project's design or user experience goals. Made changes to ensure that the features work seamlessly with my p5.js sketch and nothing from the sketch was altered.
+ *
+ * 5. Testing and verification:
+ * Verifiend through reading and understanding the code, as well as testing the implemented features in the browser to ensure they function as intended. Adjusted code based on testing results.
+ *
+ * Final authorship statement:
+ * The final project reflects my own narrative concept, design judgment, technical understanding,
+ * and creative voice. AI was used as a technical collaborator, and all AI-assisted
+ * elements have been reviewed, edited, and integrated by me.
+ */
